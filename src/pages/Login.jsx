@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "../components/axios";
 
 function Login() {
   const navigate = useNavigate();
@@ -31,18 +32,20 @@ function Login() {
       setLoading(true);
       setError("");
 
-      // Simulate API delay
-      setTimeout(() => {
-        console.log("Login Data:", form);
+      const response = await axios.post("/login", form);
 
-        // Save fake token
-        localStorage.setItem("token", "123456");
+      // Save token + user
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("user", JSON.stringify(response.data.user));
 
-        navigate("/");
-      }, 1000);
+      navigate("/dashboard");
 
     } catch (err) {
-      setError("Invalid credentials");
+      if (err.response) {
+        setError(err.response.data.message || "Login failed");
+      } else {
+        setError("Server error");
+      }
     } finally {
       setLoading(false);
     }
@@ -76,12 +79,12 @@ function Login() {
             />
           </div>
 
-          <button className="auth-btn" type="submit">
+          <button type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>
 
-        <div className="auth-link">
+        <div>
           Don’t have an account? <Link to="/register">Register</Link>
         </div>
       </div>

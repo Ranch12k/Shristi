@@ -1,8 +1,23 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import "../assets/artist/css/MusicPlayer.css";
 
-const MusicPlayer = ({ songUrl, songTitle, artist }) => {
-  const [isPlaying, setIsPlaying] = useState(false);
+function MusicPlayer({ song, setSelectedSong }) {
+
   const audioRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const navigate = useNavigate();
+
+  // ✅ when no song selected
+  if (!song) {
+    return (
+      <div className="player-container">
+        <div className="player-card">
+          <p style={{ color: "#aaa" }}>Select a song to play</p>
+        </div>
+      </div>
+    );
+  }
 
   const togglePlay = () => {
     if (isPlaying) {
@@ -13,44 +28,48 @@ const MusicPlayer = ({ songUrl, songTitle, artist }) => {
     setIsPlaying(!isPlaying);
   };
 
+  // ✅ BACK + DESELECT SONG
+  const goHome = () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+
+    setIsPlaying(false);
+    setSelectedSong(null); // deselect song
+    navigate("/"); // go home
+  };
+
   return (
-    <div style={playerStyle}>
-      <audio ref={audioRef} src={songUrl} />
-      
-      <div className="song-info">
-        <h4>{songTitle}</h4>
-        <p>{artist}</p>
+    <div className="player-container">
+       {/* ✅ Back Button */}
+        <button
+          onClick={goHome}
+          className="goBack"
+        >
+          ⬅ Back
+        </button>
+      <div className="player-card">
+        <div className="card-top">
+            <img src={song.image} alt="song" className="player-image" />
+
+            <div className="song-info">
+              <h2>{song.title}</h2>
+              <p>{song.artist}</p>
+              <button className="play-btn" onClick={togglePlay}>
+                {isPlaying ? "⏸ Pause" : "▶ Play"}
+              </button>
+              <audio ref={audioRef} src={song.audio} />
+            </div>
+        </div>
+          <div className="card-bottom">
+            <p style={{ fontSize: "12px", color: "#aaa" }}>
+              Now Playing: {song.title} by {song.artist}
+            </p>
+          </div>
       </div>
 
-      <div className="controls">
-        <button onClick={togglePlay} style={buttonStyle}>
-          {isPlaying ? '⏸️ Pause' : '▶️ Play'}
-        </button>
-      </div>
     </div>
   );
-};
-
-// Simple Styles
-const playerStyle = {
-  background: '#1a1a1a',
-  color: '#fff',
-  padding: '20px',
-  borderRadius: '15px',
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  width: '300px',
-  border: '1px solid #ff8c00' // Shristi orange
-};
-
-const buttonStyle = {
-  background: '#ff8c00',
-  border: 'none',
-  padding: '10px 20px',
-  borderRadius: '5px',
-  cursor: 'pointer',
-  fontWeight: 'bold'
-};
+}
 
 export default MusicPlayer;

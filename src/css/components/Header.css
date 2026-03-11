@@ -1,0 +1,20 @@
+/* Header Component Styles */
+header {
+  background: rgba(11, 18, 32, 0.8);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+  header {
+    padding: 0;
+  }
+}
+
+@media (max-width: 576px) {
+  header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+}
